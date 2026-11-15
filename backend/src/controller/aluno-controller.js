@@ -1,13 +1,12 @@
 /*
- * Importar o Model responsável pelos dados
- * e pelas regras relacionadas aos alunos.
+ * Importar o Model de alunos
  */
 
 import AlunoModel from "../model/aluno-model.js";
 
 /*
- * O Controller recebe as requisições encaminhadas
- * pelo Router, chama o Model e produz a resposta.
+ * O Controller coordena requisições, 
+ * chama o Model produz a resposta.
  */
 
 
@@ -16,57 +15,41 @@ const AlunoController = {
      * Lista todos os alunos cadastrados.
      * 
      * Endpoint:
-     * GET / api/alunos.
+     * GET /api/alunos.
      */
     listar(req, res) {
 
-        /*
-         * Solicita a lista ao Model
-         */
-
         const alunos = AlunoModel.listar();
 
-        /*
-         * Envia uma resposta com status 200.
-         * 
-         * O status 200 significa que a requisição
-         * foi processada com sucesso.
-         */
         return res.status(200).json({
             total: alunos.length,
             dados: alunos
         });
-
     },
 
 
     /*
-     * Cadastra um novo aluno.
-     * 
-     * Endpoint:
-     * POST /api/alunos
+     * Consulta um aluno pelo ID.
+     * GET /api/alunos/:id
      */
 
-    cadastrar(req, res) {
+    buscarPorId(req, res) {
 
         /*
-         * Express.json() já converteu o JSON
-         * recebido para um objeto JavaScript.
-         * 
-         * O resultado está disponivel em req.body.
+         * Recupera o ID enviado na URL
          */
 
-        const dados = req.body;
+        const id = req.params.id;
 
         /*
-         * Encaminha os dados ao Model. 
+         * Solicita a consulta ao Model. 
          */
 
-        const resultado = AlunoModel.cadastrar(dados);
+        const resultado =
+            AlunoModel.buscarPorId(id);
 
         /*
-         * Verifica se o Model encontrou
-         * algum problema de validação.
+         * Trata o aluno não encontrado
          */
 
         if (!resultado.sucesso) {
@@ -77,17 +60,123 @@ const AlunoController = {
         }
 
         /*
-         * Retorna p status 201 quando o
-         * aluno é criado com sucesso.
+         * Envia o aluno encontrado
          */
 
-        return res.status(201).json ({
+        return res.status(200).json({
             sucesso: true,
-            mensagem: "Aluno cadastrado com sucesso.",
+            dados: resultado.aluno
+        });
+    },
+
+    /*
+     * Cadastra um aluno.
+     * POST /api/alunos
+     */
+
+    cadastrar(req, res) {
+        /*
+         * O corpo JSON está disponível
+         * na propiedade req.body
+         */
+
+        const dados = req.body;
+
+        const resultado =
+            AlunoModel.cadastrar(dados);
+
+        if (!resultado.sucesso) {
+            return res
+                .status(resultado.status)
+                .json({
+                    sucesso: false,
+                    mensagem: resultado.mensagem
+                });
+        }
+
+        return res.status(201).json({
+            sucesso: true,
+            mensagem: "Aluno cadastrado com sucesso",
+            dados: resultado.aluno
+        });
+    },
+
+    /*
+     * Atualizado um aluno.
+     * 
+     * PUT /api/alunos/:id
+     */
+
+    atualizar(req, res) {
+        /*
+         * O ID vem da URL.
+         */
+        const id = req.params.id;
+
+        /*
+         * Os novos dados vêm do corpo JSON.
+         */
+
+        const dados = req.body;
+
+        /*
+         * Solicita a atualização ao Model.
+         */
+
+        const resultado =
+            AlunoModel.atualizar(id, dados);
+
+
+        if (!resultado.sucesso) {
+            return res
+                .status(resultado.status)
+                .json({
+                    sucesso: false,
+                    mensagem: resultado.mensagem
+
+
+                });
+        }
+
+        return res.status(200).json({
+            sucesso: true,
+            mensagem: "Aluno atualizado com sucesso.",
+            dados: resultado.aluno
+        });
+    },
+
+    /*
+     * Exclui um aluno.
+     * DELETE /api/aluno/:id
+     */
+
+    remover(req, res) {
+        /*
+         * Recupera o ID informado na URL.
+         */
+        const id = req.params.id;
+
+        /*
+         * Solicita a exclusão ao Model.
+         */
+        const resultado =
+            AlunoModel.remover(id);
+
+        if (!resultado.sucesso) {
+            return res
+                .status(resultado.status)
+                .json({
+                    sucesso: false,
+                    mensagem: resultado.mensagem
+                });
+        }
+
+        return res.status(200).json ({
+            sucesso: true,
+            mensagem: "Aluno excluido com sucesso.",
             dados: resultado.aluno
         });
     }
-
 };
 
 /*

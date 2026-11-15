@@ -2,231 +2,405 @@
  * Este array representa temporariamente
  * o armazenamento dos alunos
  * 
- * Está em memória, dentro do servidor.
- * 
- * Quando o servidor for encerrado, apaga todos os alunos
- * 
- * Futuramente será substituido por banco de dados MySQL.
+ * Os dados ainda serão perdidos quando o servidor for encerrado.
  */
 
 const alunos = [];
 
 /*
- * O alunoModel representa o Model da arquitetura MVC.
- * 
- * Suas responsabilidades são:
- * 
- * - representar os dados dos alunos;
- * - normalizar os valores recebidos;
- * - validar as regras de cadastro;
- * - impedir RA duplicado;
- * - criar um novo aluno;
- * - fornecer a lista de alunos.
+ * O Model concentra os dados e as regras
+ *  relacionadas aos alunos.
  */
 
 const AlunoModel = {
 
     /*
-     * Romeve espaços estras do início e do final.
-     * Também evita problemas com valores Null ou undefined.
+     * Converte um valor para texto e remove 
+     * os espaços do início e do final.
      */
 
-    normalizaTexto(valor) {
-        /*
-         * Verifica se o valor não foi informado. 
-         */
-
+    normalizarTexto(valor) {
         if (valor === null || valor === undefined) {
             return "";
         }
 
-        /*
-         * String converte valor pra texto.
-         * trim () remove os espaços do início e do final.
-         */
-
         return String(valor).trim();
-
     },
 
     /*
-     * Realiza uma validação simples do e-mail.
-     * 
-     * essa validação será melhorada nas versões futuras.
+     * Realiza uma validação inicial do e-mail. 
      */
 
-    validaEmail(email) {
-
+    validarEmail(email) {
         return email.includes("@") && email.includes(".");
-
     },
 
     /*
-     * Procura o aluno pelo RA
+     * Converte um ID para número.
      * 
-     * find() percorre o array e devolve o primeiro
-     * aluno que satisfazer a condição
-     * 
-     * Se nenhum aluno for encontrado, resultado undefined.
+     * Retorna null quando o valor não representa
+     * um número inteiro positivo.
      */
 
-    localizarPorRa(ra) {
-        return alunos.find(aluno => aluno.ra === ra);
+    converterId(id) {
+        const idNumerico = Number(id);
 
+        if (
+            !Number.isInteger(idNumerico) ||
+            idNumerico <= 0
+        ) {
+            return null;
+        }
+
+        return idNumerico;
     },
 
     /*
-     * Gera o proximo indicador do aluno.
+     * Localiza a posição de um aluno no array
+     * utilizando seu ID.
      * 
-     * Como ainda não existe banco de dados,
-     * o identificador será realizado a partir do maior ID.
+     * findIndex() devolve o índice do elemento
+     * 
+     * Quando o aluno não é encontrado,
+     * findIndex() devolve -1.
+     */
+
+    localizarIndicePorId(id) {
+        const idNumerico = AlunoModel.converterId(id);
+
+        if (idNumerico === null) {
+            return -1;
+        }
+
+        return alunos.findIndex(
+            aluno => aluno.id === idNumerico
+        );
+    },
+
+    /*
+     * Procura um aluno pelo RA. 
+     * 
+     * O parâmetro idIgnorado será utilizado
+     * durante a atualização.
+     * 
+     * Ele evita que o RA do própio aluno 
+     * seja considerado duplicado.
+     */
+
+    localizarPorRa(ra, idIgnorado = null) {
+        return alunos.find(
+            aluno =>
+                aluno.ra === ra &&
+                aluno.id !== idIgnorado
+        );
+    },
+
+    /*
+     * Gera o próximo identificador.
      */
 
     gerarProximoId() {
-        /*
-         * se não existem alunos, o primeiro ID será 1.
-         */
-
         if (alunos.length === 0) {
             return 1;
         }
 
-        /*
-         * map() cria um array contendo somente
-         * os IDs dos alunos.
-         */
-
         const ids = alunos.map(aluno => aluno.id);
-
-        /*
-         * Math.max() encontra o maior ID.
-         * O operador ... espalha os valores do array
-         * como argumentos da função.
-         */
-
         const maiorId = Math.max(...ids);
 
-        /*
-         * O proximo ID será o maior ID mais 1.
-         */
-
         return maiorId + 1;
-
     },
 
-    /* 
-     * Cadastra um novo aluno.
+    /*
+     * Normaliza e valida os dados recebidos.
      * 
-     * O parâmetro dados deverá conter
-     * -ra;
-     * -nome;
-     * -email;
-     * -curso;
-     * -turma. 
+     * Esse método será utilizado tanto no cadastro
+     * quanto na atualização.
      */
 
-    cadastrar(dados) {
-
-        /* 
-         * O operador? é chamado de encadernamento opcional
-         * 
-         * ele evita um erro caso o objeto dados
-         * não tenha sido informado
+    validarDados(dados, idIgnorado = null) {
+        /*
+         * Normaliza os valores recebidos.
          */
 
-        const ra = AlunoModel.normalizaTexto(dados?.ra);
-        const nome = AlunoModel.normalizaTexto(dados?.nome);
-        const email = AlunoModel.normalizaTexto(dados?.email);
-        const curso = AlunoModel.normalizaTexto(dados?.curso);
-        const turma = AlunoModel.normalizaTexto(dados?.turma);
+        const alunoValidado = {
+            ra: AlunoModel.normalizarTexto(dados?.ra),
+            nome: AlunoModel.normalizarTexto(dados?.nome),
 
-        /* 
-         * Valida se todos os campos obrigatórios
-         * forem preenchidos
+            email: AlunoModel
+                .normalizarTexto(dados?.email)
+                .toLowerCase(),
+
+            curso: AlunoModel.normalizarTexto(dados?.curso),
+            turma: AlunoModel.normalizarTexto(dados?.turma)
+        };
+
+        /*
+         * Verifica os campos obrigatórios 
          */
 
         if (
+            alunoValidado.ra === "" ||
+            alunoValidado.nome === "" ||
+            alunoValidado.email === "" ||
+            alunoValidado.curso === "" ||
+            alunoValidado.turma === ""
 
-            ra === "" ||
-            nome === "" ||
-            email === "" ||
-            curso === "" ||
-            turma === ""
         ) {
             return {
                 sucesso: false,
                 status: 400,
                 mensagem: "Todos os campos são obrigatórios."
             };
-
         }
 
-        /* 
-         * Valida o formato básico do e-mail. 
+        /*
+         * Verifica o formato inicial do e-mail.
          */
 
-        if (AlunoModel.localizarPorRa(ra)) {
+        if (!AlunoModel.validarEmail(alunoValidado.email)) {
+            return {
+                sucesso: false,
+                status: 400,
+                mensagem: "Informe um e-mail válido."
+            };
+        }
+
+        /*
+         * Verifica a duplicidade do RA.
+         */
+
+        if (
+            AlunoModel.localizarPorRa(
+                alunoValidado.ra,
+                idIgnorado
+            )
+        ) {
             return {
                 sucesso: false,
                 status: 409,
                 mensagem: "Já existe um aluno com esse RA."
             };
-
         }
 
-        /* 
-         * Cria o objeto que representa o novo aluno.
-         */
-
-        const aluno = {
-            id: AlunoModel.gerarProximoId(),
-            ra,
-            nome,
-            email,
-            curso,
-            turma,
-            ativo: true
-        };
-
-        /* 
-         * Adiciona o aluno ao array armazenado em memória. 
-         */
-
-        alunos.push(aluno);
-
-        /* 
-         * Retorna o resultado positivo do cadastro
+        /*
+         * Retorna os dados normalizados.
          */
 
         return {
             sucesso: true,
-            status: 201,
-            aluno
+            dados: alunoValidado
         };
-
-
     },
 
-    /* 
-     * Devolve todos os alunos cadastrado
-     * 
-     * O operador ... cria uma copia do array.
-     * 
-     * Dessa forma, quem chamar listar() não receberá
-     * diretamente o array interno do Model.
+    /*
+     * Cadastra um novo aluno.
+     */
+
+    cadastrar(dados) {
+        /*
+         * Valida os dados recebidos
+         */
+
+        const validacao =
+            AlunoModel.validarDados(dados);
+
+        /*
+         * Retorna erro encontrado pelo Model.
+         */
+
+        if (!validacao.sucesso) {
+            return validacao;
+        }
+
+        /*
+         * Cria o novo aluno.
+         */
+
+        const aluno = {
+            id: AlunoModel.gerarProximoId(),
+            /*
+             * Espalha as propiedades validadas:
+             * ra, nome, email, curso e turma.
+             */
+
+            ...validacao.dados,
+
+            ativo: true
+        };
+
+        /*
+         * Adiciona o aluno ao array.
+         */
+
+        alunos.push(aluno);
+
+        return {
+            sucesso: true,
+            status: 201,
+
+            /*
+             * Retorna uma cópia do aluno.
+             */
+            aluno: { ...aluno }
+        };
+    },
+
+    /*
+     * Lista todos os alunos. 
      */
 
     listar() {
-        return [...alunos];
+
+        /*
+         * map() cria um novo array.
+         * Também criamos uma cópia de cada aluno.
+         */
+
+        return alunos.map(
+            aluno => ({ ...aluno })
+        );
+    },
+
+    /*
+     * Busca um aluno pelo ID.
+     */
+
+    buscarPorId(id) {
+        /*
+         * Localiza a posição do aluno.
+         */
+
+        const indice =
+            AlunoModel.localizarIndicePorId(id);
+
+        /*
+         * O indice -1 indica que o aluno
+         * não foi encontrado.
+         */
+
+        if (indice === -1) {
+            return {
+                sucesso: false,
+                status: 404,
+                mensagem: "Aluno não encontrado."
+            };
+        }
+
+        return {
+            sucesso: true,
+            status: 200,
+            aluno: { ...alunos[indice] }
+        };
+    },
+
+    /*
+     * Atualiza os dados de um aluno.
+     */
+
+    atualizar(id, dados) {
+        /*
+         * Localiza o aluno que será atualizado.
+         */
+
+        const indice =
+            AlunoModel.localizarIndicePorId(id);
+
+        if (indice === -1) {
+            return {
+                sucesso: false,
+                status: 404,
+                mensagem: "Aluno não encontrado."
+            };
+        }
+
+        /*
+         * Recupera o aluno armazenado no array.
+         */
+
+        const alunoAtual = alunos[indice];
+
+        /*
+         * Valida os novos dados.
+         * O ID atual é ignorado na verificação
+         * de RA duplicado
+         */
+
+        const validacao = AlunoModel.validarDados(
+            dados,
+            alunoAtual.id
+        );
+
+        if (!validacao.sucesso) {
+            return validacao;
+        }
+
+        /*
+         * Atualiza somente os campos editáveis.
+         * 
+         * O ID e a situação do aluno são preservados.
+         */
+
+        alunos[indice] = {
+            ...alunoAtual,
+            ...validacao.dados
+        };
+
+        return {
+            sucesso: true,
+            status: 200,
+            aluno: { ...alunos[indice] }
+        };
+
+    },
+
+    /*
+     * Exclui um aluno pelo ID
+     */
+
+    remover(id) {
+        /*
+         * Localiza a posição do aluno.
+         */
+
+        const indice =
+            AlunoModel.localizarIndicePorId(id);
+
+        if (indice === -1) {
+            return {
+                sucesso: false,
+                status: 404,
+                mensagem: "Aluno não encontrado."
+            };
+        }
+
+        /*
+         * splice() remove um elemento do array.
+         * 
+         * O primeiro argumento é a posição.
+         * O segundo é a quantidade removida.
+         * 
+         * O método devolve um array com os 
+         * elementos removidos
+         */
+
+        const removidos = alunos.splice(indice, 1);
+
+        /*
+         * Recupera o primeiro elemento removido
+         */
+        const alunoRemovido = removidos[0];
+
+        return {
+            sucesso: true,
+            status: 200,
+            aluno: { ...alunoRemovido}
+        };
     }
-
-
 };
 
-/*
- * Exportar o Model para que ele possa ser importado
- * pelo Controller.
- */
 
+/*
+ * Exportar o Model.
+ */
 
 export default AlunoModel;
