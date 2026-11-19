@@ -33,7 +33,7 @@
                 <h1>Sistema Acadêmico DS II</h1>
             </center>
             <center>
-                <p>Versão 1.2 </p>
+                <p>Versão 1.4 </p>
             </center>
         </div>
 
@@ -163,12 +163,36 @@
                     -->
 
                 <div class="acoes-formulario">
+
+                    <!--
+                    Envia o formulário.
+                    Seu texto será modificado pelo View:
+                    -Cadastrar aluno;
+                    -Atualizar aluno;
+                    -Salvando...;
+                    -Atualizando...
+                    -->
                     <button
                      id = "botao-salvar"
                      type="submit"> 
                         Cadastrar aluno
                     </button>
 
+                    <!--
+                    Cancela uma edição e devolve o formulário
+                    para o modo de cadastro.
+
+                    O atributo hidden mantém o botão escondido
+                    enquanto nenum aluno estiver em edição.
+                    -->
+
+                    <button
+                    id="botao-cancelar"
+                    class="botao-secundario"
+                    type="button"
+                    hidden>
+                    Cancelar edição
+                    </button>
                 </div>
 
 
@@ -249,6 +273,7 @@
                             <th>Curso</th>
                             <th>Turma</th>
                             <th>Situação</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
 
