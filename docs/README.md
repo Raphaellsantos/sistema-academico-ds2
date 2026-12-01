@@ -12,6 +12,8 @@ cd backend  --> Acessa a pasta do backend
 
 "npm run dev"  --> inicia o servidor em modo de desenvolvimento.
 
+= Servidor em http://localhost:3000
+
 
 # INSTRUÇÕES PARA EXECUTAR FRONTEND:
 
@@ -19,14 +21,25 @@ Acessar o index.html --> "Open with live server"
 
 # RELAÇÕES DOS ENDPOINTS DISPONIVEIS:
 
-GET	/api/health	--> Confirma que o servidor está de pé,
+GET	/api/health	--> Verifica o servidor,
 
-GET /api/alunos	--> Lista os alunos (AlunoController.listar),
+GET /api/alunos	--> Lista os alunos,
 
-POST /api/alunos Cadastra um aluno (AlunoController.cadastrar),
+GET /api/alunos/:id --> Consulta aluno,
+
+POST /api/alunos --> Cadastra um aluno,
+
+PUT / api/alunos/:id --> Excluir um aluno,
 
 OPTIONS	--> qualquer Pré-verificação do CORS (resposta 204)
 
 # INDICAÇÃO DAS EVIDENCIAS:
 
-acessar a pasta Frontend --> Evidencias.
+acessar a pasta docs --> Evidencias.
+
+## Coleção do Insomnia
+
+Arquivo em `docs/insonia/sistema-academico-ds2.json/`.
+
+## Autor
+Raphael Guilherme Santos, Fatec São Roque.

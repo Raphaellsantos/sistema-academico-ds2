@@ -94,7 +94,7 @@ app.use(express.json());
  * está funcionando.
  */
 
-app.get("/api/healt", (req, res) => {
+app.get("/api/health", (req, res) => {
 
     /*
      * res.status(200) define o status HTTP.
@@ -151,6 +151,20 @@ app.use((erro, req, res, next) => {
             sucesso: false,
             mensagem:
                 "O corpo da requisição contém um JSON inválido."
+        });
+    }
+
+    /*
+     * Proteção adicional para uma tentativa
+     * de inserir um valor duplicado em um
+     * campo UNIQUE do MySQL.
+     */
+
+    if (erro.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({
+            sucesso:false,
+            mensagem:
+             "Já existe um aluno com esse RA."
         });
     }
 

@@ -50,6 +50,9 @@ const AlunoView = {
         AlunoView.elementos.botaoSalvar =
             document.querySelector("#botao-salvar");
 
+        AlunoView.elementos.totalAlunos =
+            document.querySelector("#total-alunos");
+
         /*
          * Novo botão da versão 1.4.
          */
@@ -207,6 +210,9 @@ const AlunoView = {
          */
 
         AlunoView.elementos.corpoTabela.innerHTML = "";
+
+        AlunoView.elementos.totalAlunos.textContent = 
+        `total: ${alunos.length}`;
 
 
         if (alunos.length === 0) {

@@ -1,0 +1,196 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: sistema-academico-ds2
+meta:
+  id: wrk_18d28bd6af3a478ea849f7f2c3a91b6f
+  created: 1792356824333
+  modified: 1792356824333
+  description: ""
+collection:
+  - name: 01 - Sistema
+    meta:
+      id: fld_5a13a6d7bd29490894457b0941de7293
+      created: 1792356854143
+      modified: 1792356854143
+      sortKey: -1792356854143
+      description: ""
+    children:
+      - url: "{{ _[''].base_url }}/api/health"
+        name: Verificar Servidor
+        meta:
+          id: req_7e6e0a6d3d82459eae22d43c04861281
+          created: 1792357228624
+          modified: 1795871992926
+          isPrivate: false
+          description: ""
+          sortKey: -1792357228724
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: 02 - Alunos
+    meta:
+      id: fld_8e58e4ca1f5f49fa8e1ceb1cf1a91a18
+      created: 1792356907976
+      modified: 1792356907976
+      sortKey: -1792356907976
+      description: ""
+    children:
+      - url: "{{ _[''].base_url }}/api/alunos/"
+        name: Listando alunos
+        meta:
+          id: req_9995cd1485d842a181d5888a9cad5c39
+          created: 1792362138737
+          modified: 1795870927619
+          isPrivate: false
+          description: ""
+          sortKey: -1792362138737
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _[''].base_url }}/api/alunos"
+        name: Cadastrar aluno
+        meta:
+          id: req_c1650e8859a64f72a4bba2ce7bde458e
+          created: 1792362255049
+          modified: 1795871002024
+          isPrivate: false
+          description: ""
+          sortKey: -1792362138712
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"ra": "54456228",
+            	"nome": "Carolikkkssias",
+            	"email": "calorinaMessia@saluno.com",
+            	"curso": "SIII",
+            	"turma": "5º semestre"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _[''].base_url }}/api/alunos/1"
+        name: Buscar aluno pelo ID
+        meta:
+          id: req_f661cdc92abf4e9d8dcaf36c037cccdc
+          created: 1794755584021
+          modified: 1795871054479
+          isPrivate: false
+          description: ""
+          sortKey: -1792362196893
+        method: GET
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"ra": "2026122",
+            	"nome": "Fulano de tal de tall",
+            	"email": "Fulano_de_tal@aluno.com.br",
+            	"curso": "SIII",
+            	"turma": "5º semestre"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _[''].base_url }}/api/alunos/1"
+        name: Atualizar aluno
+        meta:
+          id: req_18a5004057b64762913da99a94796156
+          created: 1794755819101
+          modified: 1794767547218
+          isPrivate: false
+          description: ""
+          sortKey: -1792362138687
+        method: PUT
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _[''].base_url }}/api/alunos/1"
+        name: Excluir aluno
+        meta:
+          id: req_8f25869a304e4eb986f386c9ab463dfe
+          created: 1794755864361
+          modified: 1794767633019
+          isPrivate: false
+          description: ""
+          sortKey: -1792362138637
+        method: DELETE
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: 03 - Autenticação
+    meta:
+      id: fld_45ab607662ba4b5cb415c99255872edc
+      created: 1792356932149
+      modified: 1792356932149
+      sortKey: -1792356932149
+      description: ""
+  - name: 04 - Disciplinas
+    meta:
+      id: fld_776c74aef032499c98ea94351a433713
+      created: 1792356961501
+      modified: 1792356961501
+      sortKey: -1792356961501
+      description: ""
+  - name: 05 - Notas
+    meta:
+      id: fld_108fb974910e421399c9a1cca8481b65
+      created: 1792356974157
+      modified: 1792356974157
+      sortKey: -1792356974157
+      description: ""
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_5d7ff13fd29201381bfb2b727b5f025955fcee80
+    created: 1792356824355
+    modified: 1792356824355
+environments:
+  name: Base Environment
+  meta:
+    id: env_5d7ff13fd29201381bfb2b727b5f025955fcee80
+    created: 1792356824354
+    modified: 1792357165994
+    isPrivate: false
+  data:
+    "":
+      base_url: http://localhost:3000

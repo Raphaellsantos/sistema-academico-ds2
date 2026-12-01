@@ -26,17 +26,17 @@ body {
 *cabeçalho da aplicação
 */
 
-.cabeçalho {
+.cabecalho {
     padding: 28px 0;
     background-color: #1f2937;
     color: aliceblue;
 }
 
-.cabeçalho h1 {
+.cabecalho h1 {
     margin: 0;
 }
 
-.cabeçalho p {
+.cabecalho p {
     margin: 8px 0 0;
 }
 
@@ -139,7 +139,7 @@ button {
 *Altera a cor quando o ponteiro está sobre o botão.
 */
 
-button:houver {
+button:hover {
     background-color: #5195d4;
 
 }
@@ -174,7 +174,7 @@ button:houver {
 *Organiza o titulo e o total de alunos lado a lado
 */
 
-.titulo.secao {
+.titulo-secao {
 
     display: flex;
     align-items: center;
