@@ -164,5 +164,5 @@ Ele está listado no `.gitignore`. O repositório traz apenas o modelo
 
 ## Autor
 
-Raphael Guilherme Santos
+Raphael Guilherme Santos || 
 Fatec São Roque, Desenvolvimento de Software para Servidores II
